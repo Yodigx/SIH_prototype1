@@ -1,0 +1,134 @@
+{
+  "states": {
+    "rajasthan": {
+      "name": "Rajasthan",
+      "districts": {
+        "jaipur": {
+          "name": "Jaipur",
+          "blocks": {
+            "amber": {
+              "name": "Amber",
+              "annual_recharge": 45.2,
+              "extraction": 52.8,
+              "stage_of_extraction": 116.8,
+              "category": "Over-Exploited",
+              "year": 2023,
+              "trend": "declining",
+              "recommendations": ["Implement rainwater harvesting", "Restrict new bore wells", "Promote drip irrigation"]
+            },
+            "chomu": {
+              "name": "Chomu",
+              "annual_recharge": 38.5,
+              "extraction": 28.2,
+              "stage_of_extraction": 73.2,
+              "category": "Safe",
+              "year": 2023,
+              "trend": "stable",
+              "recommendations": ["Continue sustainable practices", "Monitor usage"]
+            }
+          }
+        },
+        "jodhpur": {
+          "name": "Jodhpur",
+          "blocks": {
+            "bilara": {
+              "name": "Bilara",
+              "annual_recharge": 15.8,
+              "extraction": 18.5,
+              "stage_of_extraction": 117.1,
+              "category": "Over-Exploited",
+              "year": 2023,
+              "trend": "declining",
+              "recommendations": ["Urgent water conservation", "Alternative water sources", "Crop pattern change"]
+            }
+          }
+        }
+      }
+    },
+    "punjab": {
+      "name": "Punjab",
+      "districts": {
+        "ludhiana": {
+          "name": "Ludhiana",
+          "blocks": {
+            "ludhiana-1": {
+              "name": "Ludhiana",
+              "annual_recharge": 68.5,
+              "extraction": 95.2,
+              "stage_of_extraction": 139.0,
+              "category": "Over-Exploited",
+              "year": 2023,
+              "trend": "declining",
+              "recommendations": ["Diversify crops", "Micro-irrigation", "Groundwater regulation"]
+            }
+          }
+        },
+        "amritsar": {
+          "name": "Amritsar",
+          "blocks": {
+            "ajnala": {
+              "name": "Ajnala",
+              "annual_recharge": 72.3,
+              "extraction": 58.9,
+              "stage_of_extraction": 81.4,
+              "category": "Semi-Critical",
+              "year": 2023,
+              "trend": "stable",
+              "recommendations": ["Monitor extraction", "Promote water-efficient crops"]
+            }
+          }
+        }
+      }
+    },
+    "maharashtra": {
+      "name": "Maharashtra",
+      "districts": {
+        "pune": {
+          "name": "Pune",
+          "blocks": {
+            "pune-city": {
+              "name": "Pune",
+              "annual_recharge": 125.6,
+              "extraction": 98.4,
+              "stage_of_extraction": 78.3,
+              "category": "Safe",
+              "year": 2023,
+              "trend": "stable",
+              "recommendations": ["Maintain current practices", "Regular monitoring"]
+            }
+          }
+        }
+      }
+    }
+  },
+  "categories": {
+    "Safe": {
+      "description": "Stage of groundwater extraction is less than 70%",
+      "color": "green",
+      "status": "Good"
+    },
+    "Semi-Critical": {
+      "description": "Stage of groundwater extraction is between 70-90%",
+      "color": "yellow",
+      "status": "Caution"
+    },
+    "Critical": {
+      "description": "Stage of groundwater extraction is between 90-100%",
+      "color": "orange",
+      "status": "Warning"
+    },
+    "Over-Exploited": {
+      "description": "Stage of groundwater extraction is more than 100%",
+      "color": "red",
+      "status": "Critical"
+    }
+  },
+  "statistics": {
+    "total_assessment_units": 6881,
+    "safe_units": 4559,
+    "semi_critical_units": 736,
+    "critical_units": 888,
+    "over_exploited_units": 698,
+    "last_updated": "2023-03-31"
+  }
+}  

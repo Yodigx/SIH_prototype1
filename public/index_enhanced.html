@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INGRES ChatBot - Enhanced with Data Visualizations</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 90vh;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%);
+            color: white;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header p {
+            font-size: 16px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .status-indicator {
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            max-width: 90%;
+            animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .message.bot .message-avatar {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+        }
+
+        .message-content {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            position: relative;
+            line-height: 1.6;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e5e7eb;
+            min-width: 200px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #374151;
+        }
+
+        .message-content.success {
+            border-left: 5px solid #10b981;
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        }
+
+        .message-content.warning {
+            border-left: 5px solid #f59e0b;
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        }
+
+        .message-content.error {
+            border-left: 5px solid #ef4444;
+            background: linear-gradient(135deg, #fef2f2, #fecaca);
+        }
+
+        .message-content.info {
+            border-left: 5px solid #3b82f6;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        }
+
+        .chart-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #cbd5e1;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .message.user .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .chat-input-container {
+            padding: 24px;
+            border-top: 1px solid #e5e7eb;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            resize: none;
+            border: 2px solid #e5e7eb;
+            border-radius: 24px;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s;
+            min-height: 56px;
+            max-height: 140px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 6px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .typing-dot {
+            width: 10px;
+            height: 10px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-12px); }
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .quick-action-btn {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: #1d4ed8;
+            border: 2px solid #93c5fd;
+            padding: 12px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-action-btn:hover {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #4b5563;
+            padding: 50px 30px;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .welcome-message i {
+            font-size: 60px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 24px;
+            display: block;
+        }
+
+        .welcome-message h3 {
+            color: #1f2937;
+            margin-bottom: 16px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+        }
+
+        .trend-declining {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .trend-stable {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .trend-improving {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .chat-container {
+                height: 95vh;
+                border-radius: 20px;
+                max-width: 100%;
+            }
+
+            .chat-header h1 {
+                font-size: 22px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1><i class="fas fa-tint"></i> INGRES ChatBot Enhanced</h1>
+            <p>AI-Powered Virtual Assistant with Data Visualizations</p>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Online</span>
+            </div>
+        </div>
+
+        <div class="chat-messages scrollbar" id="chatMessages">
+            <div class="welcome-message">
+                <i class="fas fa-chart-bar"></i>
+                <h3>Welcome to Enhanced INGRES ChatBot!</h3>
+                <p>Now with interactive data visualizations! Ask me about India's groundwater resources and get beautiful charts and graphs along with detailed insights.</p>
+                
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Show me groundwater statistics')">
+                        <i class="fas fa-chart-pie"></i> National Statistics
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('What are the over-exploited areas?')">
+                        <i class="fas fa-exclamation-triangle"></i> Critical Areas
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Show me safe areas')">
+                        <i class="fas fa-check-circle"></i> Safe Areas
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('What is the groundwater status in Amber?')">
+                        <i class="fas fa-map-marker-alt"></i> Amber Status
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Compare extraction levels')">
+                        <i class="fas fa-balance-scale"></i> Compare Data
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Trend analysis')">
+                        <i class="fas fa-trending-up"></i> Trends
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="message-avatar" style="background: linear-gradient(135deg, #1e40af, #3b82f6); color: white;">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <textarea 
+                    id="chatInput" 
+                    class="chat-input" 
+                    placeholder="Ask about groundwater data and get interactive visualizations... 📊"
+                    rows="1"
+                ></textarea>
+                <button id="sendButton" class="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class EnhancedINGRESChatBot {
+            constructor() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.chatInput = document.getElementById('chatInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.typingIndicator = document.getElementById('typingIndicator');
+                this.chartCounter = 0;
+                
+                this.initEventListeners();
+                this.autoResizeTextarea();
+            }
+            
+            initEventListeners() {
+                this.sendButton.addEventListener('click', () => this.sendMessage());
+                
+                this.chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+                
+                this.chatInput.addEventListener('input', () => {
+                    this.autoResizeTextarea();
+                });
+            }
+            
+            autoResizeTextarea() {
+                const textarea = this.chatInput;
+                textarea.style.height = 'auto';
+                textarea.style.height = Math.min(textarea.scrollHeight, 140) + 'px';
+            }
+            
+            async sendMessage(message = null) {
+                const messageText = message || this.chatInput.value.trim();
+                
+                if (!messageText) return;
+                
+                // Clear input and reset height
+                if (!message) {
+                    this.chatInput.value = '';
+                    this.autoResizeTextarea();
+                }
+                
+                // Add user message
+                this.addMessage(messageText, 'user');
+                
+                // Show typing indicator
+                this.showTypingIndicator();
+                
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message: messageText, enhanced: true }),
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // Hide typing indicator and add bot response
+                    setTimeout(() => {
+                        this.hideTypingIndicator();
+                        this.addEnhancedMessage(data.response, data.type, data);
+                    }, 1200); // Slightly longer for enhanced processing
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.hideTypingIndicator();
+                    this.addMessage('Sorry, I encountered an error. Please try again later.', 'bot', 'error');
+                }
+            }
+            
+            addMessage(text, sender, type = 'info') {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'message-avatar';
+                
+                if (sender === 'user') {
+                    avatar.innerHTML = '<i class="fas fa-user"></i>';
+                } else {
+                    avatar.innerHTML = '<i class="fas fa-robot"></i>';
+                }
+                
+                const content = document.createElement('div');
+                content.className = `message-content ${type}`;
+                content.innerHTML = this.formatMessage(text);
+                
+                const time = document.createElement('div');
+                time.className = 'message-time';
+                time.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                content.appendChild(time);
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(content);
+                
+                this.removeWelcomeMessage();
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            addEnhancedMessage(text, type = 'info', data = null) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message bot`;
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'message-avatar';
+                avatar.innerHTML = '<i class="fas fa-chart-line"></i>';
+                
+                const content = document.createElement('div');
+                content.className = `message-content ${type}`;
+                
+                // Format the basic message
+                content.innerHTML = this.formatMessage(text);
+                
+                // Add visualizations based on data type
+                if (data && data.data) {
+                    this.addVisualization(content, data);
+                }
+                
+                const time = document.createElement('div');
+                time.className = 'message-time';
+                time.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                content.appendChild(time);
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(content);
+                
+                this.removeWelcomeMessage();
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            addVisualization(content, data) {
+                // Determine what type of visualization to add
+                console.log('Adding visualization for:', data); // Debug log
+                
+                if (data.query && (data.query.includes('statistics') || data.query.includes('stats'))) {
+                    this.addStatisticsChart(content, data.data);
+                } else if (data.data && typeof data.data === 'object' && data.data.annual_recharge) {
+                    // Single location data - show chart for any status query
+                    this.addLocationChart(content, data.data);
+                } else if (Array.isArray(data.data) && data.data.length > 0) {
+                    // Multiple locations (over-exploited, safe areas, etc.)
+                    this.addComparisonChart(content, data.data, data.type);
+                } else if (data.data && data.data.total_assessment_units) {
+                    // Statistics data
+                    this.addStatisticsChart(content, data.data);
+                }
+            }
+
+            addStatisticsChart(content, stats) {
+                if (!stats) return;
+
+                const chartContainer = document.createElement('div');
+                chartContainer.className = 'chart-container';
+                
+                const chartTitle = document.createElement('div');
+                chartTitle.className = 'chart-title';
+                chartTitle.innerHTML = '<i class="fas fa-chart-pie"></i> India Groundwater Distribution';
+                chartContainer.appendChild(chartTitle);
+
+                // Create stats grid
+                const statsGrid = document.createElement('div');
+                statsGrid.className = 'stats-grid';
+
+                const statCards = [
+                    { label: 'Total Units', value: stats.total_assessment_units, icon: '🏛️' },
+                    { label: 'Safe', value: stats.safe_units, icon: '✅' },
+                    { label: 'Semi-Critical', value: stats.semi_critical_units, icon: '⚠️' },
+                    { label: 'Critical', value: stats.critical_units, icon: '🟠' },
+                    { label: 'Over-Exploited', value: stats.over_exploited_units, icon: '🔴' }
+                ];
+
+                statCards.forEach(stat => {
+                    const card = document.createElement('div');
+                    card.className = 'stat-card';
+                    card.innerHTML = `
+                        <div class="stat-value">${stat.icon} ${stat.value.toLocaleString()}</div>
+                        <div class="stat-label">${stat.label}</div>
+                    `;
+                    statsGrid.appendChild(card);
+                });
+
+                chartContainer.appendChild(statsGrid);
+
+                // Create pie chart
+                const canvas = document.createElement('canvas');
+                canvas.id = `chart_${++this.chartCounter}`;
+                canvas.width = 400;
+                canvas.height = 200;
+                chartContainer.appendChild(canvas);
+
+                content.appendChild(chartContainer);
+
+                // Initialize chart after DOM update
+                setTimeout(() => {
+                    console.log('Creating statistics chart...'); // Debug
+                    if (typeof Chart === 'undefined') {
+                        console.error('Chart.js not available for statistics chart');
+                        return;
+                    }
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        console.error('Could not get canvas context');
+                        return;
+                    }
+                    try {
+                        const chart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Safe', 'Semi-Critical', 'Critical', 'Over-Exploited'],
+                            datasets: [{
+                                data: [stats.safe_units, stats.semi_critical_units, stats.critical_units, stats.over_exploited_units],
+                                backgroundColor: ['#10b981', '#f59e0b', '#f97316', '#ef4444'],
+                                borderWidth: 3,
+                                borderColor: '#ffffff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        usePointStyle: true,
+                                        font: { size: 12, weight: '600' }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    console.log('Statistics chart created successfully!');
+                    } catch (error) {
+                        console.error('Error creating statistics chart:', error);
+                    }
+                }, 100);
+            }
+
+            addLocationChart(content, locationData) {
+                const chartContainer = document.createElement('div');
+                chartContainer.className = 'chart-container';
+                
+                const chartTitle = document.createElement('div');
+                chartTitle.className = 'chart-title';
+                chartTitle.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${locationData.name} - Water Balance Analysis`;
+                chartContainer.appendChild(chartTitle);
+
+                // Add trend indicator
+                const trendDiv = document.createElement('div');
+                trendDiv.style.textAlign = 'center';
+                trendDiv.style.marginBottom = '15px';
+                trendDiv.innerHTML = `
+                    <span class="trend-indicator trend-${locationData.trend}">
+                        <i class="fas fa-${locationData.trend === 'declining' ? 'arrow-down' : locationData.trend === 'improving' ? 'arrow-up' : 'minus'}"></i>
+                        Trend: ${locationData.trend.charAt(0).toUpperCase() + locationData.trend.slice(1)}
+                    </span>
+                `;
+                chartContainer.appendChild(trendDiv);
+
+                const canvas = document.createElement('canvas');
+                canvas.id = `chart_${++this.chartCounter}`;
+                canvas.width = 400;
+                canvas.height = 300;
+                chartContainer.appendChild(canvas);
+
+                content.appendChild(chartContainer);
+
+                // Initialize chart
+                setTimeout(() => {
+                    console.log('Creating location chart for:', locationData.name); // Debug
+                    if (typeof Chart === 'undefined') {
+                        console.error('Chart.js not available for location chart');
+                        return;
+                    }
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        console.error('Could not get canvas context for location chart');
+                        return;
+                    }
+                    try {
+                        const chart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Annual Recharge', 'Current Extraction'],
+                            datasets: [{
+                                label: 'Million Cubic Meters (MCM)',
+                                data: [locationData.annual_recharge, locationData.extraction],
+                                backgroundColor: [
+                                    locationData.annual_recharge > locationData.extraction ? '#10b981' : '#ef4444',
+                                    locationData.annual_recharge > locationData.extraction ? '#3b82f6' : '#dc2626'
+                                ],
+                                borderRadius: 8,
+                                borderSkipped: false,
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: '#f3f4f6' },
+                                    ticks: { font: { weight: '500' } }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { font: { weight: '600' } }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                    console.log('Location chart created successfully!');
+                    } catch (error) {
+                        console.error('Error creating location chart:', error);
+                    }
+                }, 100);
+            }
+
+            addComparisonChart(content, dataArray, type) {
+                if (!Array.isArray(dataArray) || dataArray.length === 0) return;
+
+                const chartContainer = document.createElement('div');
+                chartContainer.className = 'chart-container';
+                
+                const chartTitle = document.createElement('div');
+                chartTitle.className = 'chart-title';
+                const icon = type === 'warning' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'chart-bar';
+                chartTitle.innerHTML = `<i class="fas fa-${icon}"></i> Extraction Levels Comparison`;
+                chartContainer.appendChild(chartTitle);
+
+                const canvas = document.createElement('canvas');
+                canvas.id = `chart_${++this.chartCounter}`;
+                canvas.width = 400;
+                canvas.height = 300;
+                chartContainer.appendChild(canvas);
+
+                content.appendChild(chartContainer);
+
+                // Initialize chart
+                setTimeout(() => {
+                    console.log('Creating comparison chart with data:', dataArray); // Debug
+                    if (typeof Chart === 'undefined') {
+                        console.error('Chart.js not available for comparison chart');
+                        return;
+                    }
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        console.error('Could not get canvas context for comparison chart');
+                        return;
+                    }
+                    const sortedData = dataArray.sort((a, b) => b.extraction - a.extraction);
+                    
+                    try {
+                        const chart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: sortedData.map(item => `${item.name}, ${item.state}`),
+                            datasets: [{
+                                label: 'Extraction %',
+                                data: sortedData.map(item => item.extraction),
+                                backgroundColor: sortedData.map(item => {
+                                    if (item.extraction > 100) return '#ef4444';
+                                    if (item.extraction > 90) return '#f97316';
+                                    if (item.extraction > 70) return '#f59e0b';
+                                    return '#10b981';
+                                }),
+                                borderRadius: 6,
+                                borderSkipped: false,
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            indexAxis: 'y',
+                            scales: {
+                                x: {
+                                    beginAtZero: true,
+                                    max: Math.max(120, Math.max(...sortedData.map(item => item.extraction)) + 10),
+                                    grid: { color: '#f3f4f6' },
+                                    ticks: { 
+                                        callback: function(value) { return value + '%'; },
+                                        font: { weight: '500' }
+                                    }
+                                },
+                                y: {
+                                    grid: { display: false },
+                                    ticks: { 
+                                        font: { size: 11, weight: '500' },
+                                        maxRotation: 0
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                    console.log('Comparison chart created successfully!');
+                    } catch (error) {
+                        console.error('Error creating comparison chart:', error);
+                    }
+                }, 100);
+            }
+            
+            formatMessage(text) {
+                return text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n/g, '<br>')
+                    .replace(/• /g, '• ')
+                    .replace(/📊|💧|🚰|📈|📉|🏛️|✅|⚠️|🟠|🔴|🌱|⚖️|🏷️|💡|🚨|🙏|🌊|💬|🏜️|🌾/g, '<span style="font-size: 1.2em;">$&</span>');
+            }
+            
+            showTypingIndicator() {
+                this.typingIndicator.classList.add('show');
+                this.scrollToBottom();
+                this.sendButton.disabled = true;
+            }
+            
+            hideTypingIndicator() {
+                this.typingIndicator.classList.remove('show');
+                this.sendButton.disabled = false;
+            }
+
+            removeWelcomeMessage() {
+                const welcomeMessage = this.chatMessages.querySelector('.welcome-message');
+                if (welcomeMessage) {
+                    welcomeMessage.style.animation = 'slideOut 0.3s ease-in forwards';
+                    setTimeout(() => welcomeMessage.remove(), 300);
+                }
+            }
+            
+            scrollToBottom() {
+                setTimeout(() => {
+                    this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+                }, 150);
+            }
+        }
+        
+        function sendQuickMessage(message) {
+            chatBot.sendMessage(message);
+        }
+        
+        // Check if Chart.js is loaded
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js is not loaded! Charts will not work.');
+        } else {
+            console.log('Chart.js loaded successfully. Version:', Chart.version);
+        }
+        
+        // Initialize the enhanced chatbot
+        const chatBot = new EnhancedINGRESChatBot();
+        
+        // Add slide out animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOut {
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        console.log('Enhanced INGRES ChatBot with visualizations initialized! 📊🌊');
+    </script>
+</body>
+</html>
